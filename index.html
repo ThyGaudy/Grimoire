@@ -639,7 +639,13 @@ body{
 <nav class="drawer" id="drawer" aria-label="Menu principal" inert>
   <div class="drawer-head"><span class="drawer-title">Le Grimoire</span><button class="link" id="drawerClose" type="button">Fermer ✕</button></div>
   <ul class="nav" id="navList"></ul>
+  <p class="app-ver" id="appVer">Version du 7 décembre 2026</p>
 </nav>
+<button class="upd-bar" id="updBar" type="button" hidden>✨ Nouvelle version du Grimoire : touche ici pour l'avoir</button>
+<style>
+.app-ver{margin-top:auto;padding-top:16px;font-size:.8rem;color:var(--ink-soft);text-align:center;font-family:var(--f-label);letter-spacing:.05em}
+.upd-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:60;width:min(30rem,calc(100% - 32px));min-height:52px;padding:10px 16px;border-radius:14px;border:2px solid var(--gold);background:var(--ink);color:#f3d98a;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+</style>
 
 <!-- ================= AUJOURD'HUI ================= -->
 <main id="v-today" class="screen">
@@ -793,6 +799,160 @@ body{
     <h2 id="tritrain-h">S'entraîner</h2>
     <p class="sub">8 exercices mélangés&nbsp;: reconnaître les droites, trouver la médiane sur le quadrillage, l'angle mystère, les triangles impossibles… 6&nbsp;étoiles par bonne réponse du premier coup.</p>
     <button class="btn btn-ink" id="triStart" type="button">Lancer une séance</button>
+  </section>
+</main>
+
+<style>
+/* ---------- Fractions ---------- */
+.fra{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.02;font-weight:700;margin:0 .08em}
+.fra .nu{color:var(--c-mul);padding:0 .18em .04em;border-bottom:.09em solid var(--ink)}
+.fra .de{color:var(--c-add);padding:.04em .18em 0}
+.fra.plain .nu,.fra.plain .de{color:inherit}
+.fbar .fb-part{fill:var(--card);stroke:var(--c-add);stroke-width:1.6}
+.fbar .fb-on{fill:color-mix(in srgb,var(--c-mul) 52%,var(--card))}
+.fbar .fb-out{fill:none;stroke:var(--ink);stroke-width:2.6}
+.fbar .fb-lab{font:700 17px var(--f-body);fill:var(--ink)}
+.fbar .fb-tap{cursor:pointer}
+.fl-top{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;width:100%}
+.fl-big{font-size:2.6rem}
+.fl-eq{font-size:1.25rem;color:var(--ink-soft)}
+.fl-eq b{color:var(--c-res)}
+.fl-badge{font-family:var(--f-label);font-size:.85rem;letter-spacing:.05em;padding:3px 12px;border-radius:99px;border:1.5px solid var(--gold);color:var(--gold)}
+.fl-bars{width:100%;display:flex;justify-content:center}
+.fl-bars svg{width:100%;max-width:440px;height:auto;touch-action:manipulation}
+.fl-ctrls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 18px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper > span{font-family:var(--f-label);font-size:.85rem;letter-spacing:.05em;color:var(--tone);font-weight:700}
+.stepper button{width:44px;height:44px;border-radius:50%;border:2px solid var(--tone);background:var(--card);color:var(--tone);font-size:1.4rem;font-weight:700;line-height:1}
+.stepper button[disabled]{opacity:.3;cursor:default}
+.stepper b{min-width:1.6em;text-align:center;font-size:1.4rem;color:var(--tone)}
+.tog[disabled]{opacity:.35;cursor:default}
+.cmp-box{gap:12px}
+.cmp-row{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;align-items:center;padding-bottom:12px;border-bottom:1px dashed var(--edge)}
+.cmp-row:last-child{border-bottom:0;padding-bottom:0}
+.cmp-row h4{margin:0;font-family:var(--f-label);font-size:1rem;color:var(--tone)}
+.cmp-row p{font-size:.95rem;color:var(--ink-soft)}
+.cmp-row .ex{font-size:1.25rem;color:var(--ink);margin-top:2px}
+.fig.cmp{width:132px;height:auto}
+@media (max-width:400px){.cmp-row{grid-template-columns:1fr}.fig.cmp{width:170px}}
+.r-choice .fra{font-size:.95em}
+.r-choice.sym-opt{padding:6px}
+.r-choice.sym-opt svg{width:100%;max-width:300px;height:auto}
+.big-sign{font-size:1.8rem;font-weight:700;min-width:2em;display:inline-block}
+.q-cmp{display:inline-flex;align-items:center;gap:.4em;font-size:2.2rem}
+.q-cmp .what{color:var(--gold);font-family:var(--f-display)}
+
+/* ---------- Symétries ---------- */
+.fig .axis{stroke:var(--c-paren);stroke-width:3;stroke-dasharray:10 6;stroke-linecap:round}
+.fig .axis-lab{font:700 15px var(--f-body);fill:var(--c-paren);paint-order:stroke;stroke:var(--card);stroke-width:3.5px}
+.fig .tri.img{fill:color-mix(in srgb,var(--c-add) 16%,transparent);stroke:var(--c-add)}
+.fig .vl.img{fill:var(--c-add)}
+.fig .cons{stroke:var(--c-res);stroke-width:1.8;stroke-dasharray:4 4}
+.fig .consk{stroke:var(--c-res)}
+.fig .ghost{fill:color-mix(in srgb,var(--gold) 30%,transparent);stroke:var(--gold);stroke-width:2.4;stroke-linejoin:round}
+.fig .pt.img{fill:var(--c-add)}
+.fig .cand{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.fig .dl{stroke-width:2.6;stroke-linecap:round}
+.fig .dl1{stroke:var(--c-paren)} .fig .dl2{stroke:var(--c-mul)} .fig .dl3{stroke:var(--c-add)}
+.fig .dlab{font:700 15px var(--f-body);paint-order:stroke;stroke:var(--card);stroke-width:3.5px}
+.sym-axes .tog{--tone:var(--c-paren)}
+.fig.live.sym{max-width:420px}
+</style>
+
+<!-- ================= CHAPITRE : FRACTIONS ================= -->
+<main id="v-frac" class="screen" hidden>
+  <header class="page-head">
+    <button class="link back" type="button" data-go="v-maths">‹ Le chemin</button>
+    <p class="eyebrow" id="fracEyebrow">Chapitre 4 · Nombres et calculs</p>
+    <h2 class="page-title">Les fractions</h2>
+    <span><span class="status" id="fracStatus">Vu en classe</span></span>
+    <div class="chips">
+      <button class="chip-btn" type="button" data-jump="fl-h">La bande magique</button>
+      <button class="chip-btn" type="button" data-jump="ftips-h">Les astuces</button>
+      <button class="chip-btn" type="button" data-jump="fcmp-h">Comparer</button>
+      <button class="chip-btn" type="button" data-jump="ftrain-h">S'entraîner</button>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="fl-h">
+    <h2 id="fl-h">La bande magique</h2>
+    <p class="sub">Touche les parts pour les colorier, change le nombre de parts, puis essaie les ciseaux&nbsp;: regarde bien la partie coloriée.</p>
+    <div class="scroll live-box">
+      <div class="fl-top"><span class="fl-big" id="flBig"></span><span class="fl-eq" id="flEq"></span></div>
+      <span class="fl-badge" id="flBadge"></span>
+      <div class="fl-bars" id="flBars"></div>
+      <div class="fl-ctrls">
+        <div class="stepper" style="--tone:var(--c-mul)"><span>Parts prises</span><button type="button" id="flAm" aria-label="Une part prise de moins">−</button><b id="flA"></b><button type="button" id="flAp" aria-label="Une part prise de plus">+</button></div>
+        <div class="stepper" style="--tone:var(--c-add)"><span>Parts en tout</span><button type="button" id="flBm" aria-label="Une part de moins dans la bande">−</button><b id="flB"></b><button type="button" id="flBp" aria-label="Une part de plus dans la bande">+</button></div>
+      </div>
+      <div class="toggles">
+        <button class="tog" type="button" id="flCut" style="--tone:var(--c-res)">✂ Couper chaque part en 2</button>
+        <button class="tog" type="button" id="flGlue" style="--tone:var(--c-paren)">Recoller (simplifier)</button>
+      </div>
+      <p class="note" id="flNote" style="--tone:var(--gold)"></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ftips-h">
+    <h2 id="ftips-h">Les astuces du grimoire</h2>
+    <div class="tip-grid" id="fracTips"></div>
+  </section>
+
+  <section class="section" aria-labelledby="fcmp-h">
+    <h2 id="fcmp-h">Comparer deux fractions</h2>
+    <p class="sub">Comparer, c'est trouver la plus grande. Il y a 3 cas, comme dans ton cahier.</p>
+    <div class="scroll cmp-box" id="fracCmp"></div>
+  </section>
+
+  <section class="section" aria-labelledby="ftrain-h">
+    <h2 id="ftrain-h">S'entraîner</h2>
+    <p class="sub">8 exercices mélangés&nbsp;: lire une fraction, trouver les fractions égales, simplifier, comparer… 6&nbsp;étoiles par bonne réponse du premier coup.</p>
+    <button class="btn btn-ink" id="fracStart" type="button">Lancer une séance</button>
+  </section>
+</main>
+
+<!-- ================= CHAPITRE : SYMÉTRIES ================= -->
+<main id="v-sym" class="screen" hidden>
+  <header class="page-head">
+    <button class="link back" type="button" data-go="v-maths">‹ Le chemin</button>
+    <p class="eyebrow" id="symEyebrow">Chapitre 5 · Espace et géométrie</p>
+    <h2 class="page-title">Les symétries</h2>
+    <span><span class="status" id="symStatus">En cours</span></span>
+    <div class="chips">
+      <button class="chip-btn" type="button" data-jump="sm-h">Le miroir magique</button>
+      <button class="chip-btn" type="button" data-jump="stips-h">Les astuces</button>
+      <button class="chip-btn" type="button" data-jump="strain-h">S'entraîner</button>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="sm-h">
+    <h2 id="sm-h">Le miroir magique</h2>
+    <p class="sub">Déplace les sommets du triangle doré : son symétrique bleu le suit de l'autre côté de l'axe. Puis plie la feuille !</p>
+    <div class="scroll live-box">
+      <svg id="symSvg" class="fig live sym" viewBox="-14 -14 340 288" role="img" aria-label="Triangle et son symétrique par rapport à un axe"></svg>
+      <div class="toggles sym-axes" role="group" aria-label="Choix de l'axe">
+        <button class="tog" type="button" data-ax="v" aria-pressed="true">Axe debout</button>
+        <button class="tog" type="button" data-ax="h" aria-pressed="false">Axe couché</button>
+        <button class="tog" type="button" data-ax="d" aria-pressed="false">Axe en biais</button>
+      </div>
+      <div class="toggles">
+        <button class="tog" type="button" id="symCons" aria-pressed="false" style="--tone:var(--c-res)">Traits de construction</button>
+        <button class="btn btn-ink btn-sm" type="button" id="symFold">Plier la feuille</button>
+      </div>
+      <p class="live-sum" id="symSum"></p>
+      <p class="note" id="symNote" style="--tone:var(--gold)"></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="stips-h">
+    <h2 id="stips-h">Les astuces du grimoire</h2>
+    <div class="tip-grid" id="symTips"></div>
+  </section>
+
+  <section class="section" aria-labelledby="strain-h">
+    <h2 id="strain-h">S'entraîner</h2>
+    <p class="sub">8 exercices mélangés&nbsp;: trouver le symétrique sur le quadrillage, repérer la bonne figure, retrouver l'axe… 6&nbsp;étoiles par bonne réponse du premier coup.</p>
+    <button class="btn btn-ink" id="symStart" type="button">Lancer une séance</button>
   </section>
 </main>
 
@@ -1765,8 +1925,8 @@ function renderHome(){
 /* ---------- Séance ---------- */
 const TOTAL = 6;
 let S = null;
-const ALLV = ["v-today","v-maths","v-prio","v-tri","v-tables","v-tgame","v-bestiaire","v-coffre","v-rituel","play","end"];
-const TITLES = {"v-today":"Aujourd'hui","v-maths":"Mathématiques","v-prio":"Mathématiques","v-tri":"Mathématiques","v-tables":"Entraînements","v-bestiaire":"Bestiaire","v-coffre":"Coffre aux trésors"};
+const ALLV = ["v-today","v-maths","v-prio","v-tri","v-frac","v-sym","v-tables","v-tgame","v-bestiaire","v-coffre","v-rituel","play","end"];
+const TITLES = {"v-today":"Aujourd'hui","v-maths":"Mathématiques","v-prio":"Mathématiques","v-tri":"Mathématiques","v-frac":"Mathématiques","v-sym":"Mathématiques","v-tables":"Entraînements","v-bestiaire":"Bestiaire","v-coffre":"Coffre aux trésors"};
 let curView = "v-today";
 function show(id){
   if(id==="home") id="v-prio";
@@ -1778,6 +1938,8 @@ function show(id){
   if(id==="v-maths") renderPath();
   if(id==="v-prio") renderPrioHead();
   if(id==="v-tri") renderTriHead();
+  if(id==="v-frac") renderFracHead();
+  if(id==="v-sym") renderSymHead();
   if(id==="v-tables") renderTables();
   if(id==="v-today") renderToday();
   if(typeof renderNav==="function") renderNav();
@@ -2057,9 +2219,9 @@ const CHAPTERS_DEF = [
   {id:"prio", name:"Priorités opératoires", domain:"Nombres et calculs", view:"v-prio"},
   {id:"angles", name:"Angles et triangles", domain:"Espace et géométrie", view:"v-tri"},
   {id:"relatifs", name:"Nombres relatifs", domain:"Nombres et calculs"},
-  {id:"fractions", name:"Fractions", domain:"Nombres et calculs"},
+  {id:"fractions", name:"Les fractions", domain:"Nombres et calculs", view:"v-frac"},
+  {id:"symetrie", name:"Les symétries", domain:"Espace et géométrie", view:"v-sym"},
   {id:"litteral", name:"Calcul littéral et équations", domain:"Nombres et calculs"},
-  {id:"symetrie", name:"Symétrie centrale", domain:"Espace et géométrie"},
   {id:"propor", name:"Proportionnalité et pourcentages", domain:"Proportionnalité et fonctions"},
   {id:"parallelo", name:"Parallélogrammes", domain:"Espace et géométrie"},
   {id:"aires", name:"Aires et volumes", domain:"Espace et géométrie"},
@@ -2072,8 +2234,20 @@ function chapters(){
   if(order) list.sort((a,b)=>{ const ia=order.indexOf(a.id), ib=order.indexOf(b.id); return (ia<0?99:ia)-(ib<0?99:ib); });
   return list;
 }
-function chStatus(id){ const st=store.get("chStatus",{}); return st[id] || ({prio:"vu", angles:"cours"}[id] || "avenir"); }
+function chStatus(id){ const st=store.get("chStatus",{}); return st[id] || ({prio:"vu", angles:"vu", fractions:"vu", symetrie:"cours"}[id] || "avenir"); }
 function setStatus(id,v){ const st=store.get("chStatus",{}); st[id]=v; store.set("chStatus",st); }
+(function migrateCh5(){
+  try{
+    if(localStorage.getItem("grimoire.mig.ch5")) return;
+    const st=store.get("chStatus",null);
+    if(st){ if(st.angles==="cours") st.angles="vu"; if(!st.fractions || st.fractions==="avenir") st.fractions="vu"; if(!st.symetrie || st.symetrie==="avenir") st.symetrie="cours"; store.set("chStatus",st); }
+    const order=store.get("chOrder",null);
+    if(order && order.includes("symetrie") && order.includes("fractions")){
+      const o=order.filter(x=>x!=="symetrie"); o.splice(o.indexOf("fractions")+1,0,"symetrie"); store.set("chOrder",o);
+    }
+    localStorage.setItem("grimoire.mig.ch5","1");
+  }catch(e){}
+})();
 const chNum = id => chapters().findIndex(c=>c.id===id)+1;
 function currentChapter(){
   const list=chapters();
@@ -2358,7 +2532,7 @@ function recordSkill(key, ok){
 }
 let RS = null;
 function startQuiz(o){
-  RS = {mode:o.mode, pool:o.pool, total:o.total||8, back:o.back||"v-today", n:0, firstOk:0, retry:[], last:null,
+  RS = {mode:o.mode, label:o.label||"Entraînement", pool:o.pool, total:o.total||8, back:o.back||"v-today", n:0, firstOk:0, retry:[], last:null,
         rewarded: o.mode==="practice" ? true : !ritualDoneToday(), xpBefore:earned()};
   RS.plan = buildPlan(RS.pool, RS.total);
   $("rBody").hidden=false; $("rEnd").hidden=true;
@@ -2382,7 +2556,7 @@ function nextRitualQ(){
   $("rExplain").hidden=true; $("rNext").hidden=true;
   const box=$("rChoices"); box.innerHTML="";
   q.choices.forEach(c=>{
-    const b=document.createElement("button"); b.type="button"; b.className="r-choice"; b.innerHTML=c.html;
+    const b=document.createElement("button"); b.type="button"; b.className="r-choice"+(c.cls?" "+c.cls:""); b.innerHTML=c.html;
     b.addEventListener("click",()=>answerRitual(c,b));
     box.appendChild(b);
   });
@@ -2422,7 +2596,7 @@ function finishRitual(){
   if(RS.rewarded){ store.set("xp", earned()+gain); if(!practice) store.set("ritualDay", todayStr()); }
   $("rEndEyebrow").textContent = practice ? "Séance terminée" : "Rituel terminé";
   bumpStreak();
-  logActivity(RS.mode==="practice" ? "Triangles (entraînement)" : "Rituel du jour", RS.firstOk, RS.total);
+  logActivity(RS.mode==="practice" ? RS.label : "Rituel du jour", RS.firstOk, RS.total);
   const before=RS.xpBefore, after=earned();
   $("rBody").hidden=true; $("rEnd").hidden=false;
   $("rEndScore").textContent=`${RS.firstOk}/${RS.total}`;
@@ -2741,8 +2915,520 @@ function renderTriHead(){
 }
 $("triStart").addEventListener("click",()=>{
   const c=CHAPTERS_DEF.find(x=>x.id==="angles");
-  startQuiz({mode:"practice", pool:SKILLS.angles.map(k=>({key:k, chapter:c})), total:8, back:"v-tri"});
+  startQuiz({mode:"practice", label:"Triangles (entraînement)", pool:SKILLS.angles.map(k=>({key:k, chapter:c})), total:8, back:"v-tri"});
 });
+
+/* ================= Chapitre : Les fractions ================= */
+const gcd = (a,b) => { a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a; };
+const FR = (a,b,cls) => `<span class="fra${cls?" "+cls:""}"><span class="nu">${a}</span><span class="de">${b}</span></span>`;
+const comma = x => String(x).replace(".",",");
+function fracDec(a,b){
+  const g=gcd(a,b)||1; let q=b/g;
+  while(q%2===0) q/=2; while(q%5===0) q/=5;
+  if(q===1) return {exact:true, txt:comma(+(a/b).toFixed(4))};
+  return {exact:false, txt:comma((a/b).toFixed(2))};
+}
+/* bande (ou plusieurs bandes si la fraction dépasse 1) */
+function barSVG(a,b,o){
+  o=o||{}; const W=o.w||300, H=o.h||38, gap=12, lab=o.label?56:0;
+  const n=Math.max(1,Math.ceil(a/b)), pw=W/b;
+  let h="";
+  for(let r=0;r<n;r++){
+    const y=r*(H+gap);
+    for(let i=0;i<b;i++){
+      const k=r*b+i, on=k<a;
+      h+=`<rect x="${f1(lab+i*pw)}" y="${y}" width="${f1(pw)}" height="${H}" class="fb-part${on?" fb-on":""}${o.tap?" fb-tap":""}" data-k="${k}"/>`;
+    }
+    h+=`<rect x="${lab}" y="${y}" width="${W}" height="${H}" rx="3" class="fb-out"/>`;
+  }
+  if(o.label) h+=`<text x="${lab/2-4}" y="${H/2}" text-anchor="middle" dominant-baseline="central" class="fb-lab">${o.label}</text>`;
+  const TH=n*H+(n-1)*gap;
+  return `<svg class="fig fbar" viewBox="-4 -4 ${W+lab+8} ${TH+8}" role="img" aria-label="Bande coupée en ${b} parts, ${a} coloriées">${h}</svg>`;
+}
+/* deux bandes alignées, pour comparer */
+function twoBarsSVG(a,b,c,d,o){
+  o=o||{}; const W=o.w||260, H=o.h||30, lab=52, gap=14;
+  const one=(x,y,p,q)=>{ let h=""; const pw=W/q; const n=Math.max(1,Math.ceil(p/q));
+    for(let r=0;r<n;r++) for(let i=0;i<q;i++){ const k=r*q+i; h+=`<rect x="${f1(lab+r*W+i*pw)}" y="${y}" width="${f1(pw)}" height="${H}" class="fb-part${k<p?" fb-on":""}"/>`; }
+    for(let r=0;r<n;r++) h+=`<rect x="${lab+r*W}" y="${y}" width="${W}" height="${H}" rx="3" class="fb-out"/>`;
+    h+=`<text x="${lab/2-4}" y="${y+H/2}" text-anchor="middle" dominant-baseline="central" class="fb-lab">${p}/${q}</text>`; return h; };
+  const n=Math.max(1,Math.ceil(a/b),Math.ceil(c/d));
+  return `<svg class="fig fbar${o.cls?" "+o.cls:""}" viewBox="-4 -4 ${lab+n*W+8} ${2*H+gap+8}" aria-hidden="true">${one(0,0,a,b)}${one(0,H+gap,c,d)}</svg>`;
+}
+function pieSVG(a,b){
+  const R=70, cx=80, cy=80; let h="";
+  for(let i=0;i<b;i++){
+    const t0=-Math.PI/2+i*2*Math.PI/b, t1=t0+2*Math.PI/b;
+    const p0=[cx+R*Math.cos(t0),cy+R*Math.sin(t0)], p1=[cx+R*Math.cos(t1),cy+R*Math.sin(t1)];
+    h+=`<path d="M${cx} ${cy} L${f1(p0[0])} ${f1(p0[1])} A${R} ${R} 0 0 1 ${f1(p1[0])} ${f1(p1[1])} Z" class="fb-part${i<a?" fb-on":""}"/>`;
+  }
+  h+=`<circle cx="${cx}" cy="${cy}" r="${R}" class="fb-out"/>`;
+  return `<svg class="fig fbar" viewBox="0 0 160 160" style="max-width:190px" role="img" aria-label="Pizza coupée en ${b} parts, ${a} coloriées">${h}</svg>`;
+}
+
+/* --- la bande magique --- */
+const FL = {a:3, b:4, msg:""};
+function renderFL(){
+  const {a,b}=FL;
+  $("flBig").innerHTML = FR(a,b);
+  const d=fracDec(a,b);
+  $("flEq").innerHTML = `= ${a} ÷ ${b} ${d.exact?"=":"≈"} <b>${d.txt}</b>`;
+  $("flBadge").textContent = a<b ? "Plus petite que 1" : a===b ? "Égale à 1 : toute la bande !" : "Plus grande que 1";
+  $("flBars").innerHTML = barSVG(a,b,{tap:true, w:400, h:46});
+  $("flA").textContent=a; $("flB").textContent=b;
+  $("flAm").disabled = a<=0; $("flAp").disabled = a>=2*b || a>=24;
+  $("flBm").disabled = b<=1; $("flBp").disabled = b>=12;
+  $("flCut").disabled = b*2>24;
+  $("flGlue").disabled = !(a>0 && gcd(a,b)>1);
+  const base = a===0 ? "Aucune part n'est coloriée : ça fait 0."
+    : `On coupe la bande en <b style="color:var(--c-add)">${b} parts égales</b> (le dénominateur, en bas) et on en prend <b style="color:var(--c-mul)">${a}</b> (le numérateur, en haut).`
+      + (a>b ? ` Il en faut plus que ${b} : on déborde sur une deuxième bande, la fraction est plus grande que 1.` : "");
+  $("flNote").innerHTML = fr(FL.msg ? FL.msg : base);
+}
+function smallestCommon(a,b){ for(const p of [2,3,5,7,11]) if(a%p===0 && b%p===0) return p; return 0; }
+(function initFL(){
+  const set=(a,b,msg)=>{ FL.a=a; FL.b=b; FL.msg=msg||""; renderFL(); };
+  $("flAm").addEventListener("click",()=>set(FL.a-1,FL.b));
+  $("flAp").addEventListener("click",()=>set(FL.a+1,FL.b));
+  $("flBm").addEventListener("click",()=>set(Math.min(FL.a,2*(FL.b-1)),FL.b-1));
+  $("flBp").addEventListener("click",()=>set(FL.a,FL.b+1));
+  $("flCut").addEventListener("click",()=>{ const {a,b}=FL;
+    set(a*2,b*2,`✂ Chaque part est coupée en 2 : ${FR(a,b)} = ${FR(a+" × 2",b+" × 2")} = ${FR(a*2,b*2)}. La partie coloriée n'a pas bougé ! Multiplier le numérateur <b>et</b> le dénominateur par le même nombre ne change pas la fraction.`);
+    sparkle($("flBars")); });
+  $("flGlue").addEventListener("click",()=>{ const {a,b}=FL, p=smallestCommon(a,b); if(!p) return;
+    const na=a/p, nb=b/p, irr=gcd(na,nb)===1;
+    set(na,nb,`On recolle les parts par paquets de ${p} : ${FR(a,b)} = ${FR(a+" ÷ "+p,b+" ÷ "+p)} = ${FR(na,nb)}. C'est la même fraction, en plus simple.`+(irr?` On ne peut plus simplifier : ${FR(na,nb)} est <b>irréductible</b>.`:` On peut encore simplifier !`));
+    sparkle($("flBars")); });
+  $("flBars").addEventListener("click",e=>{ const r=e.target.closest("[data-k]"); if(!r) return;
+    const k=+r.dataset.k; set(FL.a===k+1 ? k : k+1, FL.b); });
+  renderFL();
+})();
+
+/* --- astuces et comparaisons --- */
+(function renderFracTips(){
+  const T=[
+    {tone:"var(--c-add)", ico:FR(3,4), h:"Le Dénominateur est Dessous", f:"En bas : en combien de parts on coupe", p:"D comme Dessous. Le numérateur, en haut, dit combien de parts on prend. Pour 3/4 : on coupe en 4, on garde 3."},
+    {tone:"var(--c-mul)", ico:"÷", h:"La barre veut dire « divisé par »", f:"3/4 = 3 ÷ 4 = 0,75", p:"Une fraction, c'est une division qui attend d'être faite. Parfois elle ne s'arrête jamais : 1 ÷ 3 = 0,333… alors on garde 1/3."},
+    {tone:"var(--c-res)", ico:"×", h:"Couper puis tout garder", f:"4 × 13/4 = 13", p:"Si on coupe en 4 et qu'on reprend les 4 morceaux, c'est comme si on n'avait rien fait. Le × 4 et le ÷ 4 s'annulent."},
+    {tone:"var(--c-paren)", ico:"=", h:"La même recette en haut et en bas", f:"2/6 = 8/24 et 45/50 = 9/10", p:"On peut multiplier ou diviser le numérateur ET le dénominateur par le même nombre : la fraction reste la même. Jamais un seul des deux !"},
+    {tone:"var(--gold)", ico:"✂", h:"Simplifier avec tes critères", f:"40/35 = 8/7 (÷ 5)", p:"Cherche un nombre qui divise le haut et le bas : 2 (pairs), 3, 5 (finit par 0 ou 5), 9… Tes automatismes du calcul flash servent ici ! Quand plus rien ne marche, la fraction est irréductible."},
+    {tone:"var(--c-res)", ico:"1", h:"Plus grande que 1 ?", f:"Haut plus grand que le bas → plus que 1", p:"12/5 > 1 car 12 > 5 : on a pris plus de parts qu'il n'y en a dans une bande. 5/12 < 1 car 5 < 12."}
+  ];
+  $("fracTips").innerHTML = T.map(t=>`<article class="tip" style="--tone:${t.tone}"><span class="tip-ico" style="font-family:var(--f-body);font-weight:700">${t.ico}</span><div><h3>${t.h}</h3><p class="formula">${fr(t.f)}</p><p>${fr(t.p)}</p></div></article>`).join("");
+  const C=[
+    {tone:"var(--c-add)", h:"1er cas : même dénominateur", svg:twoBarsSVG(4,5,2,5,{w:80,h:22,cls:"cmp"}), ex:`${FR(12,5)} > ${FR(9,5)}`, p:"Les parts ont la même taille : celui qui en a le plus gagne. On compare les numérateurs."},
+    {tone:"var(--c-mul)", h:"2e cas : même numérateur", svg:twoBarsSVG(2,3,2,6,{w:80,h:22,cls:"cmp"}), ex:`${FR(5,9)} > ${FR(5,12)}`, p:"Autant de parts, mais une pizza coupée en 9 donne de plus grosses parts qu'une pizza coupée en 12 : le plus petit dénominateur gagne !"},
+    {tone:"var(--c-paren)", h:"3e cas : tout est différent", svg:twoBarsSVG(3,4,4,5,{w:80,h:22,cls:"cmp"}), ex:`${FR(9,18)} = ${FR(18,36)} et ${FR(5,12)} = ${FR(15,36)}`, p:"On met les deux fractions au même dénominateur, puis on est ramené au 1er cas : 18/36 > 15/36, donc 9/18 > 5/12."}
+  ];
+  $("fracCmp").innerHTML = C.map(c=>`<div class="cmp-row" style="--tone:${c.tone}">${c.svg}<div><h4>${c.h}</h4><p class="ex">${c.ex}</p><p>${fr(c.p)}</p></div></div>`).join("")
+    + `<p class="sub">${fr("Autres méthodes de ton cahier : dessiner des bandes bien alignées et de la même longueur, ou calculer les valeurs décimales à la calculatrice (250/3 ≈ 83,33 > 333/4 = 83,25).")}</p>`;
+})();
+
+/* --- générateurs d'exercices --- */
+const IRR = [[1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,6],[5,6],[2,7],[3,7],[1,8],[3,8],[5,8],[7,8],[2,9],[4,9],[7,9],[3,10],[7,10],[5,4],[7,5],[8,7],[9,4],[7,3]];
+const FKNOW = [
+  {q:"Le nombre écrit en bas d'une fraction s'appelle…", ok:"le dénominateur", no:["le numérateur","le quotient"], tip:"D comme Dessous : le dénominateur est en bas. Il dit en combien de parts égales on coupe."},
+  {q:"Le nombre écrit en haut d'une fraction s'appelle…", ok:"le numérateur", no:["le dénominateur","le diviseur"], tip:"Le numérateur, en haut, compte les parts qu'on prend."},
+  {q:"La barre de fraction veut dire…", ok:"divisé par (÷)", no:["fois (×)","une virgule"], tip:"3/4 = 3 ÷ 4 = 0,75. La fraction est à la fois la division et son résultat."},
+  {q:"1 ÷ 3 = 0,333… Peut-on écrire 1/3 exactement avec une virgule ?", ok:"Non, les 3 ne s'arrêtent jamais", no:["Oui : 0,3","Oui : 1,3"], tip:"0,333… continue à l'infini. On garde 1/3, ou on écrit une valeur approchée : 1/3 ≈ 0,33."},
+  {q:"Une fraction est plus grande que 1 quand…", ok:"le numérateur est plus grand que le dénominateur", no:["le dénominateur est plus grand que le numérateur","le dénominateur est pair"], tip:"12/5 > 1 car 12 > 5 : on a pris plus de parts qu'il n'y en a dans l'unité."},
+  {q:"Une fraction qu'on ne peut plus simplifier est…", ok:"irréductible", no:["irrégulière","impossible"], tip:"Irréductible : on ne peut plus la réduire. Comme 8/7 : aucun nombre (sauf 1) ne divise à la fois 8 et 7."},
+  {q:"Peut-on mettre 0 au dénominateur ?", ok:"Non, jamais", no:["Oui, toujours","Seulement si le numérateur vaut 0"], tip:"Couper en 0 parts, ça n'a pas de sens : le dénominateur n'est jamais nul."},
+  {q:"Si on multiplie le numérateur ET le dénominateur par le même nombre, la fraction…", ok:"garde la même valeur", no:["devient plus grande","devient plus petite"], tip:"2/6 = 8/24 : les parts sont plus petites, mais on en prend plus. La partie coloriée ne change pas."},
+  {q:"Pour comparer deux fractions qui ont le même numérateur, la plus grande est celle…", ok:"qui a le plus petit dénominateur", no:["qui a le plus grand dénominateur","il faut toujours la calculatrice"], tip:"5/9 > 5/12 : une pizza coupée en 9 donne de plus grosses parts qu'une pizza coupée en 12."},
+  {q:"Prendre 3/4 d'une tablette de chocolat, c'est…", ok:"la couper en 4 parts égales et en garder 3", no:["la couper en 3 et en garder 4","en manger 3 carrés sur 7"], tip:"Le dénominateur (4) dit en combien on coupe, le numérateur (3) combien on en garde."}
+];
+const signFor = (x,y) => x<y ? "<" : x>y ? ">" : "=";
+Object.assign(RGEN, {
+  "frac.read": ()=>{
+    const b=Math.floor(rnd(3,9)), a=Math.floor(rnd(1,b));
+    const pie = b<=8 && Math.random()<.45;
+    const opts=[{a,b,ok:true}];
+    const add=(p,q,why)=>{ if(q>0 && !opts.some(o=>o.a===p && o.b===q)) opts.push({a:p,b:q,ok:false,why}); };
+    add(b-a,b,`Ça, c'est la partie blanche. On compte les parts coloriées : ${a} sur ${b}.`);
+    add(b,a,`C'est à l'envers ! En bas, le dénominateur : en combien de parts on a coupé (${b}). En haut, les parts coloriées (${a}).`);
+    add(a,b-a,`On compte les parts coloriées sur toutes les parts (${b}), pas sur les parts blanches.`);
+    const ch=shuffle(opts.slice(0,1).concat(shuffle(opts.slice(1)).slice(0,2)));
+    const why=`${pie?"La pizza":"La bande"} est coupée en ${b} parts égales (dénominateur) et ${a} sont coloriées (numérateur).`;
+    return {prompt:"Quelle fraction est coloriée ?", expr: pie ? pieSVG(a,b) : barSVG(a,b),
+      choices:ch.map(o=>({html:FR(o.a,o.b), ok:o.ok, why:fr(o.why||"")})), good:fr("Exact ! "+why)};
+  },
+  "frac.equal": ()=>{
+    const [p,q]=pick(IRR.filter(x=>x[0]<10&&x[1]<10)), k=Math.floor(rnd(2,6));
+    if(Math.random()<.55){
+      const D=q*k, ans=p*k;
+      const opts=[{v:ans,ok:true}];
+      const push=(v,why)=>{ if(v>0 && !opts.some(o=>o.v===v)) opts.push({v,ok:false,why}); };
+      push(p+(D-q), `On ne peut pas ajouter. ${q} × ${k} = ${D}, donc on multiplie aussi le haut par ${k} : ${p} × ${k} = ${ans}.`);
+      push(ans+1, `Presque ! ${q} × ${k} = ${D}, donc ${p} × ${k} = ${ans}.`);
+      push(ans-1, `Presque ! ${q} × ${k} = ${D}, donc ${p} × ${k} = ${ans}.`);
+      const ch=[opts[0]].concat(shuffle(opts.slice(1)).slice(0,2));
+      return {prompt:"Quel nombre remplace le point d'interrogation ?",
+        expr:`<span class="q-cmp">${FR(p,q)}<span class="t eq">=</span>${FR('<span class="what">?</span>',D)}</span>`,
+        choices:shuffle(ch).map(o=>({html:`<span>${o.v}</span>`, ok:o.ok, why:fr(o.why||"")})),
+        explain:`<p class="q-text">${FR(p,q)} = ${FR(p+" × "+k,q+" × "+k)} = ${FR(ans,D)}</p>`,
+        good:fr(`Oui ! Le bas a été multiplié par ${k}, alors le haut aussi.`)};
+    }
+    const opts=[{a:p*k,b:q*k,ok:true}];
+    const push=(a,b,why)=>{ if(a>0&&b>0 && !opts.some(o=>o.a===a&&o.b===b) && a*q!==b*p) opts.push({a,b,ok:false,why}); };
+    push(p+k,q+k,`Ajouter le même nombre en haut et en bas change la fraction. Il faut multiplier : ${FR(p*k,q*k,"plain")}.`);
+    push(p*k,q,`On a multiplié seulement le numérateur. Il faut faire la même chose en haut ET en bas.`);
+    push(p,q*k,`On a multiplié seulement le dénominateur. Il faut faire la même chose en haut ET en bas.`);
+    const ch=[opts[0]].concat(shuffle(opts.slice(1)).slice(0,2));
+    return {prompt:"Quelle fraction est égale à celle-ci ?", expr:`<span class="q-cmp">${FR(p,q)}</span>`,
+      choices:shuffle(ch).map(o=>({html:FR(o.a,o.b), ok:o.ok, why:o.why||""})),
+      explain:twoBarsSVG(p,q,p*k,q*k),
+      good:fr(`Oui ! On a multiplié le haut et le bas par ${k}. Regarde : les deux bandes ont la même partie coloriée.`)};
+  },
+  "frac.simplify": ()=>{
+    const [p,q]=pick(IRR.filter(x=>x[0]>1||x[1]>3)), k=pick([2,3,4,5,6,8,9,10].filter(v=>p*v<=90&&q*v<=90));
+    const N=p*k, D=q*k;
+    const opts=[{a:p,b:q,ok:true}];
+    const push=(a,b,why)=>{ if(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0 && !opts.some(o=>o.a===a&&o.b===b)) opts.push({a,b,ok:false,why}); };
+    const s2=[2,3,5].find(x=>k%x===0 && x<k);
+    if(s2) push(N/s2,D/s2,`C'est bien égal, mais on peut encore simplifier : ${N/s2} et ${D/s2} sont encore tous les deux divisibles par ${k/s2}.`);
+    push(N/k,D,`On a divisé seulement le numérateur. Il faut diviser le haut ET le bas par ${k}.`);
+    push(N,D/k,`On a divisé seulement le dénominateur. Il faut diviser le haut ET le bas par ${k}.`);
+    const ch=[opts[0]].concat(shuffle(opts.slice(1)).slice(0,2));
+    return {prompt:"Quelle est la fraction irréductible (simplifiée au maximum) ?", expr:`<span class="q-cmp">${FR(N,D)}</span>`,
+      choices:shuffle(ch).map(o=>({html:FR(o.a,o.b), ok:o.ok, why:o.why||""})),
+      explain:`<p class="q-text">${FR(N,D)} = ${FR(N+" ÷ "+k,D+" ÷ "+k)} = ${FR(p,q)}</p>`,
+      good:fr(`Oui ! ${N} et ${D} sont tous les deux dans la table de ${k}. Et ${p}/${q} ne se simplifie plus : elle est irréductible.`)};
+  },
+  "frac.compare": ()=>{
+    const kind=pick(["one","den","den","num","num","diff","diff"]);
+    let a,b,c,d,why,explain="";
+    if(kind==="one"){
+      b=Math.floor(rnd(3,13)); a=pick([Math.floor(rnd(1,b)), Math.floor(rnd(b+1,2*b)), b]);
+      const s=signFor(a,b);
+      why = s==="=" ? `${a}/${b} = 1 : on prend toutes les parts.` : s===">" ? `Le numérateur (${a}) est plus grand que le dénominateur (${b}) : la fraction est plus grande que 1.` : `Le numérateur (${a}) est plus petit que le dénominateur (${b}) : la fraction est plus petite que 1.`;
+      return {prompt:"Quel signe faut-il mettre ?", expr:`<span class="q-cmp">${FR(a,b)}<span class="what">?</span><span>1</span></span>`,
+        choices:["<",">","="].map(x=>({html:`<span class="big-sign">${x}</span>`, ok:x===s, why:fr(why)})), explain:barSVG(a,b), good:fr("Exact ! "+why)};
+    }
+    if(kind==="den"){ b=Math.floor(rnd(3,13)); a=Math.floor(rnd(1,2*b)); do{ c=Math.floor(rnd(1,2*b)); }while(c===a); d=b;
+      why=`Même dénominateur (${b}) : les parts ont la même taille, on compare les numérateurs. ${a} ${signFor(a,c)} ${c}.`; }
+    else if(kind==="num"){ a=Math.floor(rnd(1,9)); b=Math.floor(rnd(2,13)); do{ d=Math.floor(rnd(2,13)); }while(d===b); c=a;
+      why=`Même numérateur (${a}) : on prend autant de parts, mais plus le dénominateur est petit, plus les parts sont grosses. ${b<d?b+" < "+d:d+" < "+b}, donc ${b<d?a+"/"+b:a+"/"+d} est la plus grande.`; }
+    else {
+      const pairs=[[2,4],[2,6],[3,6],[3,9],[4,8],[4,12],[5,10],[2,3],[3,4],[2,5],[4,6],[6,9]];
+      [b,d]=shuffle(pick(pairs));
+      const L=b*d/gcd(b,d);
+      a=Math.floor(rnd(1,b+1)); c=Math.floor(rnd(1,d+1));
+      if(Math.random()<.2){ c=a*L/b/(L/d); if(!Number.isInteger(c)){ c=Math.floor(rnd(1,d+1)); } }
+      const A=a*L/b, C=c*L/d;
+      why=`On met les deux fractions au même dénominateur (${L}) : ${a}/${b} = ${A}/${L} et ${c}/${d} = ${C}/${L}. Puis on compare les numérateurs : ${A} ${signFor(A,C)} ${C}.`;
+      explain=`<p class="q-text">${L===b?FR(a,b):FR(a,b)+" = "+FR(A,L)} &nbsp;·&nbsp; ${L===d?FR(c,d):FR(c,d)+" = "+FR(C,L)}</p>`;
+    }
+    const s=signFor(a*d,c*b);
+    return {prompt:"Quel signe faut-il mettre ?", expr:`<span class="q-cmp">${FR(a,b)}<span class="what">?</span>${FR(c,d)}</span>`,
+      choices:["<",">","="].map(x=>({html:`<span class="big-sign">${x}</span>`, ok:x===s, why:fr(why)})),
+      explain:explain+twoBarsSVG(a,b,c,d), good:fr("Exact ! "+why)};
+  },
+  "frac.decimal": ()=>{
+    const b=pick([2,4,5,10,4,5]), a=pick([...Array(2*b).keys()].slice(1).filter(x=>x%b!==0));
+    const v=fracDec(a,b).txt;
+    const opts=[{t:v,ok:true}];
+    const push=(t,why)=>{ if(!opts.some(o=>o.t===t)) opts.push({t,ok:false,why}); };
+    push(`${a},${b}`, `La barre de fraction n'est pas une virgule ! ${a}/${b} = ${a} ÷ ${b} = ${v}.`);
+    const inv=fracDec(b,a); if(inv.exact) push(inv.txt, `C'est ${b} ÷ ${a}, à l'envers. On divise le haut par le bas : ${a} ÷ ${b} = ${v}.`);
+    push(`${b},${a}`, `La barre de fraction n'est pas une virgule ! ${a} ÷ ${b} = ${v}.`);
+    const ch=[opts[0]].concat(shuffle(opts.slice(1)).slice(0,2));
+    return {prompt:"Quelle est l'écriture décimale de cette fraction ?", expr:`<span class="q-cmp">${FR(a,b)}</span>`,
+      choices:shuffle(ch).map(o=>({html:`<span>${o.t}</span>`, ok:o.ok, why:fr(o.why||"")})),
+      good:fr(`Oui ! La barre veut dire « divisé par » : ${a} ÷ ${b} = ${v}.`)};
+  },
+  "frac.times": ()=>{
+    const b=Math.floor(rnd(2,18)), a=Math.floor(rnd(2,30));
+    const why=`Couper en ${b} puis multiplier par ${b}, c'est comme ne rien faire : ${b} × ${a}/${b} = ${a}.`;
+    if(Math.random()<.6){
+      const opts=shuffle([{v:a,ok:true},{v:a*b,ok:false},{v:a+b,ok:false}].filter((o,i,arr)=>arr.findIndex(x=>x.v===o.v)===i));
+      return {prompt:"Combien ça fait ?", expr:`<span class="q-cmp"><span>${b}</span><span class="t mul">×</span>${FR(a,b)}<span class="t eq">=</span><span class="what">?</span></span>`,
+        choices:opts.map(o=>({html:`<span>${o.v}</span>`, ok:o.ok, why:fr(why)})), good:fr("Exact ! "+why)};
+    }
+    const opts=shuffle([{v:b,ok:true},{v:a,ok:false},{v:a*b,ok:false}].filter((o,i,arr)=>arr.findIndex(x=>x.v===o.v)===i));
+    return {prompt:"Quel nombre remplace le point d'interrogation ?", expr:`<span class="q-cmp"><span class="what">?</span><span class="t mul">×</span>${FR(a,b)}<span class="t eq">=</span><span>${a}</span></span>`,
+      choices:opts.map(o=>({html:`<span>${o.v}</span>`, ok:o.ok, why:fr(why)})), good:fr("Exact ! "+why)};
+  },
+  "frac.know": ()=>{
+    const k=pick(FKNOW);
+    const opts=shuffle([{t:k.ok,ok:true},...k.no.map(t=>({t,ok:false}))]);
+    return {prompt:fr(k.q), expr:`<span class="q-text">Le savais-tu ?</span>`,
+      choices:opts.map(o=>({html:`<span>${o.t}</span>`, ok:o.ok, why:fr(k.tip)})), good:fr("Oui ! "+k.tip)};
+  }
+});
+SKILLS.fractions = ["frac.read","frac.equal","frac.simplify","frac.compare","frac.decimal","frac.times","frac.know"];
+
+function renderFracHead(){
+  const c=CHAPTERS_DEF.find(x=>x.id==="fractions"), st=chStatus("fractions");
+  $("fracEyebrow").textContent=`Chapitre ${chNum("fractions")} · ${c.domain}`;
+  const s=$("fracStatus"); s.className="status "+st; s.textContent=STATUS_LABEL[st];
+}
+$("fracStart").addEventListener("click",()=>{
+  const c=CHAPTERS_DEF.find(x=>x.id==="fractions");
+  startQuiz({mode:"practice", label:"Fractions (entraînement)", pool:SKILLS.fractions.map(k=>({key:k, chapter:c})), total:8, back:"v-frac"});
+});
+
+/* ================= Chapitre : Les symétries ================= */
+const SYM_AX = {
+  v:{name:"debout", line:[[6,-0.4],[6,10.4]], refl:p=>[12-p[0],p[1]], side:p=>p[0]<=6, lab:[6.8,0.5]},
+  h:{name:"couché", line:[[-0.4,5],[12.4,5]], refl:p=>[p[0],10-p[1]], side:p=>p[1]<=5, lab:[11.6,4.4]},
+  d:{name:"en biais", line:[[0.6,-0.4],[11.4,10.4]], refl:p=>[p[1]+1,p[0]-1], side:p=>p[0]-p[1]<=1, lab:[11.9,9.5]}
+};
+const SYM_START = {v:[[2,2],[1,8],[5,6]], h:[[3,1],[9,2],[5,4]], d:[[1,4],[2,9],[6,7]]};
+const SM = {ax:"v", P:SYM_START.v.map(p=>p.slice()), cons:false, drag:-1, anim:null};
+const SS=26, sp=p=>[p[0]*SS,p[1]*SS];
+function footOnAxis(ax,p){ const q=SYM_AX[ax].refl(p); return [(p[0]+q[0])/2,(p[1]+q[1])/2]; }
+function symGrid(cols,rows,S){ let h=""; for(let x=0;x<=cols;x++) h+=sv.seg([x*S,0],[x*S,rows*S],"grid"); for(let y=0;y<=rows;y++) h+=sv.seg([0,y*S],[cols*S,y*S],"grid"); return h; }
+function renderSym(ghost){
+  const A=SYM_AX[SM.ax], P=SM.P, Q=P.map(A.refl);
+  let h=symGrid(12,10,SS);
+  h+=sv.seg(sp(A.line[0]),sp(A.line[1]),"axis")+sv.txt(sp(A.lab),"(d)","axis-lab");
+  if(SM.cons){
+    P.forEach((p,i)=>{ const q=Q[i]; if(p[0]===q[0]&&p[1]===q[1]) return;
+      const a=sp(p), b=sp(q), m=sp(footOnAxis(SM.ax,p)), u=GEO.norm(GEO.sub(b,a)), w=GEO.perp(u);
+      h+=sv.seg(a,b,"cons")+ticksHalves(a,b,"mk consk")+rightMark(m,u,w,"mk consk",8); });
+  }
+  const T=P.map(sp), TI=Q.map(sp);
+  h+=sv.poly(T,"tri");
+  if(!ghost) h+=sv.poly(TI,"tri img");
+  if(ghost) h+=sv.poly(ghost,"ghost");
+  const lab=(pts,i,t,cls)=>sv.txt(GEO.add(pts[i],GEO.mul(bisDir(pts[i],pts[(i+1)%3],pts[(i+2)%3]),-16)),t,cls);
+  T.forEach((p,i)=>h+=lab(T,i,"ABC"[i],"vl"));
+  if(!ghost) TI.forEach((p,i)=>h+=lab(TI,i,"ABC"[i]+"'","vl img"));
+  T.forEach((p,i)=>{ h+=`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="20" class="hit" data-i="${i}"/><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="7.5" class="hdl"/>`; });
+  $("symSvg").innerHTML=h;
+  const L=(p,q)=>comma((GEO.len(GEO.sub(p,q))*0.5).toFixed(1));
+  const ang=Math.round(GEO.angle(P[0],P[1],P[2]));
+  $("symSum").innerHTML = `AB = A'B' = <b>${L(P[0],P[1])} cm</b> &nbsp;·&nbsp; A${HAT} = A${HAT}' = <b>${ang}°</b>`;
+  const onAxis=P.map((p,i)=>A.refl(p)[0]===p[0]&&A.refl(p)[1]===p[1]?"ABC"[i]:null).filter(Boolean);
+  let note = SM.cons
+    ? "Regarde les traits verts : l'axe coupe chaque segment [AA'] en son milieu (traits égaux) et à angle droit (petit carré). L'axe est la médiatrice de [AA'] !"
+    : "Les longueurs et les angles restent les mêmes : le triangle bleu est la copie retournée du doré. On dit que la symétrie est une isométrie.";
+  if(onAxis.length) note = `${onAxis.join(" et ")} ${onAxis.length>1?"sont":"est"} sur l'axe : ${onAxis.length>1?"ils sont leurs propres":"il est son propre"} symétrique${onAxis.length>1?"s":""} ! ` + note;
+  $("symNote").textContent=fr(note);
+}
+(function initSym(){
+  const s=$("symSvg");
+  const toG=e=>{ const r=s.getBoundingClientRect(); return [((e.clientX-r.left)/r.width*340-14)/SS, ((e.clientY-r.top)/r.height*288-14)/SS]; };
+  s.addEventListener("pointerdown",e=>{
+    if(SM.anim) return;
+    const p=toG(e); let best=-1, bd=1e9;
+    SM.P.forEach((q,i)=>{ const d=GEO.len(GEO.sub(p,q)); if(d<bd){bd=d;best=i;} });
+    if(bd<1.3){ SM.drag=best; s.setPointerCapture(e.pointerId); e.preventDefault(); }
+  });
+  s.addEventListener("pointermove",e=>{
+    if(SM.drag<0) return;
+    const g=toG(e), p=[Math.max(0,Math.min(12,Math.round(g[0]))), Math.max(0,Math.min(10,Math.round(g[1])))];
+    const A=SYM_AX[SM.ax], q=A.refl(p);
+    if(!A.side(p) || q[0]<0||q[0]>12||q[1]<0||q[1]>10) return;
+    if(SM.P.some((o,i)=>i!==SM.drag && o[0]===p[0] && o[1]===p[1])) return;
+    const old=SM.P[SM.drag]; if(old[0]===p[0]&&old[1]===p[1]) return;
+    SM.P[SM.drag]=p; renderSym();
+  });
+  const end=()=>{ SM.drag=-1; };
+  s.addEventListener("pointerup",end); s.addEventListener("pointercancel",end);
+  document.querySelectorAll(".sym-axes .tog").forEach(b=>b.addEventListener("click",()=>{
+    if(SM.anim) return;
+    SM.ax=b.dataset.ax; SM.P=SYM_START[SM.ax].map(p=>p.slice());
+    document.querySelectorAll(".sym-axes .tog").forEach(x=>x.setAttribute("aria-pressed", x===b));
+    renderSym();
+  }));
+  $("symCons").addEventListener("click",()=>{ SM.cons=!SM.cons; $("symCons").setAttribute("aria-pressed",SM.cons); renderSym(); });
+  $("symFold").addEventListener("click",()=>{
+    if(SM.anim) return;
+    if(window.__RM){ renderSym(); sparkle($("symSvg")); return; }
+    const A=SYM_AX[SM.ax], P=SM.P, M=P.map(p=>footOnAxis(SM.ax,p));
+    const t0=performance.now(), dur=1300;
+    $("symFold").disabled=true;
+    const step=now=>{
+      let t=Math.min(1,(now-t0)/dur); const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+      const G=P.map((p,i)=>sp([M[i][0]+(1-2*e)*(p[0]-M[i][0]), M[i][1]+(1-2*e)*(p[1]-M[i][1])]));
+      renderSym(G);
+      if(t<1) SM.anim=requestAnimationFrame(step);
+      else { SM.anim=null; $("symFold").disabled=false; renderSym(); sparkle($("symSvg"));
+        $("symNote").textContent=fr("Plié ! Le triangle doré tombe pile sur le bleu : ils se superposent exactement. C'est ça, la symétrie axiale."); }
+    };
+    SM.anim=requestAnimationFrame(step);
+  });
+  renderSym();
+})();
+
+/* --- astuces --- */
+(function renderSymTips(){
+  const S=12;
+  const mini=(inner)=>`<svg class="fig mini" viewBox="-6 -6 108 96" aria-hidden="true">${symGrid(8,7,S)}${inner}</svg>`;
+  const flag=[[1,1],[1,6],[3,6],[3,3.5],[2,3.5],[2,1]].map(p=>[p[0]*S,p[1]*S]);
+  const flagI=flag.map(p=>[8*S-p[0],p[1]]);
+  const ax=sv.seg([4*S,-4],[4*S,7*S+4],"axis");
+  const A=[1*S,3*S], A2=[7*S,3*S], M=[4*S,3*S];
+  const T=[
+    {tone:"var(--c-paren)", svg:mini(ax+sv.poly(flag,"tri")+sv.poly(flagI,"tri img")), h:"Le pliage", f:"Plier le long de l'axe = superposer", p:"Si tu plies la feuille sur l'axe, la figure et son symétrique tombent exactement l'une sur l'autre, comme les deux ailes d'un papillon."},
+    {tone:"var(--c-add)", svg:mini(ax+sv.seg(A,A2,"cons")+sv.dot(A)+sv.dot(A2,"pt img")+sv.txt([A[0],A[1]-12],"A","vl small")+sv.txt([A2[0],A2[1]-12],"A'","vl small img")), h:"Compte les carreaux", f:"Même distance, de l'autre côté", p:"A est à 3 carreaux de l'axe ? Alors A' aussi, de l'autre côté, sur la même ligne. On traverse l'axe tout droit, à angle droit."},
+    {tone:"var(--c-res)", svg:mini(ax+sv.seg(A,A2,"cons")+ticksHalves(A,A2,"mk consk")+rightMark(M,[1,0],[0,-1],"mk consk",7)+sv.dot(A)+sv.dot(A2,"pt img")), h:"L'axe est l'arbitre", f:"Axe = médiatrice de [AA']", p:"Milieu + angle droit : tu connais, c'est la médiatrice du chapitre des triangles ! L'axe coupe [AA'] en deux parts égales, bien droit."},
+    {tone:"var(--gold)", svg:`<span class="tip-ico">=</span>`, h:"Le miroir honnête", f:"Longueurs, angles, formes : conservés", p:"Ton reflet n'est ni plus grand ni plus petit que toi. Le symétrique a les mêmes longueurs et les mêmes angles : c'est une isométrie (iso = pareil, métrie = mesure)."},
+    {tone:"var(--c-mul)", svg:`<span class="tip-ico">•</span>`, h:"Le point sur l'axe", f:"Il est son propre symétrique", p:"Un point posé sur l'axe ne bouge pas quand on plie : son symétrique, c'est lui-même. Essaie dans le miroir magique !"}
+  ];
+  $("symTips").innerHTML=T.map(t=>`<article class="tip" style="--tone:${t.tone}">${t.svg}<div><h3>${t.h}</h3><p class="formula">${fr(t.f)}</p><p>${fr(t.p)}</p></div></article>`).join("");
+})();
+
+/* --- générateurs d'exercices --- */
+const SKNOW = [
+  {q:"Si on plie la feuille le long de l'axe, la figure et son symétrique…", ok:"se superposent exactement", no:["se croisent en un point","ne se touchent jamais"], tip:"Plier le long de l'axe, c'est le test de la symétrie : les deux figures tombent pile l'une sur l'autre."},
+  {q:"A' est le symétrique de A par rapport à (d). Alors (d) est … du segment [AA'].", ok:"la médiatrice", no:["la médiane","la hauteur"], tip:"L'axe passe par le milieu de [AA'] et lui est perpendiculaire : milieu + angle droit = médiatrice."},
+  {q:"La symétrie axiale conserve…", ok:"les longueurs, les angles et les formes", no:["seulement les longueurs","la forme mais pas la taille"], tip:"Le symétrique est une copie retournée, de la même taille : c'est une isométrie."},
+  {q:"Le symétrique d'un point placé sur l'axe, c'est…", ok:"le point lui-même", no:["le point le plus proche de l'axe","il n'en a pas"], tip:"Quand on plie, un point de l'axe reste à sa place : il est son propre symétrique."},
+  {q:"Une transformation qui conserve les longueurs, les angles et les formes s'appelle…", ok:"une isométrie", no:["un agrandissement","une médiatrice"], tip:"Iso = pareil, métrie = mesure : les mesures restent pareilles."},
+  {q:"Combien d'axes de symétrie a un carré ?", ok:"4", no:["2","8"], tip:"2 axes qui passent par les milieux des côtés, et 2 par les diagonales : 4 en tout."},
+  {q:"Combien d'axes de symétrie a un rectangle (qui n'est pas un carré) ?", ok:"2", no:["4","1"], tip:"Seulement les 2 axes qui passent par les milieux des côtés. Plie un rectangle sur sa diagonale : ça ne tombe pas juste !"},
+  {q:"Combien d'axes de symétrie a un triangle équilatéral ?", ok:"3", no:["1","6"], tip:"Un axe par sommet : c'est aussi la médiatrice du côté d'en face."},
+  {q:"Combien d'axes de symétrie a un triangle isocèle (pas équilatéral) ?", ok:"1", no:["2","3"], tip:"Un seul axe, qui passe par le sommet principal et le milieu de la base."},
+  {q:"Combien d'axes de symétrie a un cercle ?", ok:"une infinité", no:["4","1"], tip:"Toute droite qui passe par le centre est un axe de symétrie du cercle."},
+  {q:"Si A est à 4 carreaux de l'axe, son symétrique A' est à…", ok:"4 carreaux de l'axe, de l'autre côté", no:["8 carreaux de l'axe, du même côté","2 carreaux de l'axe"], tip:"Même distance de l'axe, de l'autre côté. (A et A' sont donc à 8 carreaux l'un de l'autre.)"}
+];
+Object.assign(RGEN, {
+  "sym.image": ()=>{
+    const S=24, ax=pick(["v","v","h","d"]);
+    let cols, rows, line, A, R, cands=[], why;
+    const inb=p=>p[0]>=0&&p[0]<=cols&&p[1]>=0&&p[1]<=rows;
+    if(ax==="v"){ cols=12; rows=8; line=[[6,-.4],[6,8.4]]; A=[Math.floor(rnd(1,6)),Math.floor(rnd(1,8))]; R=[12-A[0],A[1]];
+      const n=6-A[0];
+      cands=[[R[0]+1,R[1]],[R[0]-1,R[1]],[R[0],R[1]+pick([-1,1])],[A[0]+6,A[1]],[R[0]+1,R[1]+pick([-1,1])]];
+      why=`A est à ${n} carreau${n>1?"x":""} de l'axe. Son symétrique est aussi à ${n} carreau${n>1?"x":""} de l'axe, de l'autre côté, sur la même ligne.`; }
+    else if(ax==="h"){ cols=12; rows=8; line=[[-.4,4],[12.4,4]]; A=[Math.floor(rnd(1,12)),Math.floor(rnd(0,4))]; R=[A[0],8-A[1]];
+      const n=4-A[1];
+      cands=[[R[0],R[1]+1],[R[0],R[1]-1],[R[0]+pick([-1,1]),R[1]],[A[0],A[1]+4],[R[0]+pick([-1,1]),R[1]-1]];
+      why=`A est à ${n} carreau${n>1?"x":""} au-dessus de l'axe. Son symétrique est à ${n} carreau${n>1?"x":""} en dessous, sur la même colonne.`; }
+    else { cols=9; rows=9; line=[[-.4,-.4],[9.4,9.4]];
+      do{ A=[Math.floor(rnd(2,10)),Math.floor(rnd(0,8))]; }while(A[0]-A[1]<2);
+      R=[A[1],A[0]];
+      cands=[[A[0],2*A[0]-A[1]],[2*A[1]-A[0],A[1]],[R[0]+1,R[1]+1],[R[0]-1,R[1]-1],[R[0]+1,R[1]]];
+      why=`Avec un axe en biais, on ne descend pas tout droit : on traverse l'axe en diagonale, en coupant les carreaux par la pointe (c'est la direction perpendiculaire à l'axe). Autant de carreaux avant l'axe qu'après.`; }
+    const good=cands.filter(p=>inb(p) && !(p[0]===R[0]&&p[1]===R[1]) && !(p[0]===A[0]&&p[1]===A[1]));
+    const uniq=[]; good.forEach(p=>{ if(!uniq.some(u=>u[0]===p[0]&&u[1]===p[1])) uniq.push(p); });
+    const pts=shuffle([R,...shuffle(uniq).slice(0,2)]);
+    const names=["M","N","P"];
+    const px=p=>[p[0]*S,p[1]*S];
+    let h=symGrid(cols,rows,S)+sv.seg(px(line[0]),px(line[1]),"axis");
+    h+=sv.txt(ax==="h"?[cols*S+16,4*S]:ax==="v"?[6*S,-12]:[9.4*S+8,9.4*S+6],"(d)","axis-lab");
+    h+=sv.dot(px(A),"pt",5)+sv.txt(GEO.add(px(A),[0,-13]),"A","vl");
+    pts.forEach((p,i)=>{ h+=sv.dot(px(p),"cand",6)+sv.txt(GEO.add(px(p),[13,-12]),names[i],"vl small"); });
+    const ok=pts.findIndex(p=>p[0]===R[0]&&p[1]===R[1]);
+    return {prompt:"Quel point est le symétrique de A par rapport à la droite (d) ?",
+      expr:figSVG(cols*S,rows*S,h,"Quadrillage avec un axe et des points"),
+      choices:pts.map((p,i)=>({html:`<span>${names[i]}</span>`, ok:i===ok, why:fr(why)})),
+      good:fr(`Exact ! C'est ${names[ok]}. `+why)};
+  },
+  "sym.shape": ()=>{
+    const S=15, cols=14, rows=8;
+    const shapes=[
+      [[1,1],[1,6],[3,6],[3,3.5],[2,3.5],[2,1]].map(p=>[p[0],p[1]]),
+      [[2,1],[2,7],[3,7],[3,3],[5,3],[5,2],[3,2],[3,1]],
+      [[1,2],[4,2],[4,5],[3,5],[3,3],[1,3]],
+      [[2,1],[5,2],[2,6]],
+      [[1,6],[4,6],[4,2],[2,4]]
+    ];
+    const base=pick(shapes), off=Math.floor(rnd(0,2));
+    const F=base.map(p=>[p[0]+off,p[1]]);
+    const refl=F.map(p=>[14-p[0],p[1]]);
+    const maxX=Math.max(...F.map(p=>p[0]));
+    const shiftT = (14-maxX) - Math.min(...F.map(q=>q[0])); // place la copie glissée du côté droit
+    const glide=F.map(p=>[p[0]+shiftT,p[1]]);
+    const far=refl.map(p=>[p[0]+1,p[1]]);
+    const flipV=refl.map(p=>[p[0],8-p[1]]);
+    const opts=[{pts:refl,ok:true}];
+    const wrong=[{pts:glide,why:"Celle-là a seulement glissé de l'autre côté : elle n'est pas retournée. Dans un miroir, la figure est retournée."},
+                 {pts:far,why:"Elle est bien retournée, mais trop loin de l'axe. Compte les carreaux : chaque point doit être à la même distance de l'axe que son modèle."},
+                 {pts:flipV,why:"Elle est retournée la tête en bas. Avec un axe debout, la figure se retourne de gauche à droite, pas de haut en bas."}];
+    const sameAs=(a,b)=>a.every((p,i)=>Math.abs(p[0]-b[i][0])<1e-9&&Math.abs(p[1]-b[i][1])<1e-9);
+    shuffle(wrong).forEach(w=>{ if(opts.length<3 && !opts.some(o=>sameAs(o.pts,w.pts)) && w.pts.every(p=>p[0]<=cols&&p[0]>=7&&p[1]>=0&&p[1]<=rows)) opts.push({...w,ok:false}); });
+    const px=p=>[p[0]*S,p[1]*S];
+    const fig=pts=>`<svg class="fig" viewBox="-8 -8 ${cols*S+16} ${rows*S+16}" aria-hidden="true">${symGrid(cols,rows,S)}${sv.seg([7*S,-6],[7*S,rows*S+6],"axis")}${sv.poly(F.map(px),"tri")}${sv.poly(pts.map(px),"tri img")}</svg>`;
+    const ch=shuffle(opts);
+    return {prompt:"Sur quel dessin la figure bleue est-elle le symétrique de la dorée par rapport à l'axe violet ?",
+      expr:`<span class="q-text">Choisis le bon reflet</span>`,
+      choices:ch.map(o=>({html:fig(o.pts), cls:"sym-opt", ok:o.ok, why:fr(o.why||"")})),
+      good:fr("Bravo ! La figure est retournée comme dans un miroir, et chaque point est à la même distance de l'axe que son modèle.")};
+  },
+  "sym.axis": ()=>{
+    const S=24, W=12, H=9;
+    let A, B;
+    do{ A=[rnd(1.5,5),rnd(1,8)]; B=[rnd(7,10.5),rnd(1,8)]; }while(GEO.len(GEO.sub(B,A))<5);
+    const M=GEO.mid(A,B), u=GEO.norm(GEO.sub(B,A)), n=GEO.perp(u);
+    const long=(p,d)=>[GEO.add(p,GEO.mul(d,-6)),GEO.add(p,GEO.mul(d,6))];
+    const rot=(d,deg)=>{ const r=deg*Math.PI/180; return [d[0]*Math.cos(r)-d[1]*Math.sin(r), d[0]*Math.sin(r)+d[1]*Math.cos(r)]; };
+    const lines=[
+      {pts:long(M,n), ok:true},
+      {pts:long(M,rot(n,pick([28,-28,35,-35]))), ok:false, why:"Cette droite passe bien par le milieu de [AA'], mais elle n'est pas perpendiculaire (pas d'angle droit)."},
+      {pts:long(GEO.add(M,GEO.mul(u,pick([1.4,-1.4]))),n), ok:false, why:"Cette droite fait bien un angle droit avec [AA'], mais elle ne passe pas par son milieu : A et A' ne sont pas à la même distance."}
+    ];
+    const order=shuffle([0,1,2]), names=["(d₁)","(d₂)","(d₃)"], cls=["dl1","dl2","dl3"];
+    const px=p=>[p[0]*S,p[1]*S];
+    const clip=(p,q)=>{ // garde la droite dans le cadre
+      const pts=[]; const d=GEO.sub(q,p);
+      for(let t=0;t<=1;t+=.002){ const r=GEO.add(p,GEO.mul(d,t)); if(r[0]>=-.3&&r[0]<=W+.3&&r[1]>=-.3&&r[1]<=H+.3) pts.push(r); }
+      return pts.length?[pts[0],pts[pts.length-1]]:[p,q]; };
+    let h=symGrid(W,H,S);
+    order.forEach((li,i)=>{ const [p,q]=clip(...lines[li].pts); h+=sv.seg(px(p),px(q),"dl "+cls[i]);
+      const e=i%2?px(p):px(q), o=i%2?px(q):px(p); const lp=GEO.add(e,GEO.mul(GEO.norm(GEO.sub(e,o)),-14)); h+=`<text x="${f1(lp[0]+12)}" y="${f1(lp[1])}" class="dlab ${cls[i]}" style="fill:var(${["--c-paren","--c-mul","--c-add"][i]})" text-anchor="middle" dominant-baseline="central">${names[i]}</text>`; });
+    h+=sv.seg(px(A),px(B),"cons")+sv.dot(px(A),"pt",5)+sv.dot(px(B),"pt img",5)+sv.txt(GEO.add(px(A),[-12,-12]),"A","vl")+sv.txt(GEO.add(px(B),[12,-12]),"A'","vl img");
+    const okI=order.indexOf(0);
+    const why="L'axe de symétrie est la médiatrice de [AA'] : il passe par le milieu de [AA'] ET il est perpendiculaire à [AA'].";
+    return {prompt:"A' est le symétrique de A. Par rapport à quelle droite ?", expr:figSVG(W*S,H*S,h,"Points A et A' et trois droites"),
+      choices:order.map((li,i)=>({html:`<span style="color:var(${["--c-paren","--c-mul","--c-add"][i]});font-weight:700">${names[i]}</span>`, ok:li===0, why:fr((lines[li].why||"")+" "+why)})),
+      good:fr(`Exact, c'est ${names[okI]} ! `+why)};
+  },
+  "sym.keep": ()=>{
+    const L=pick(["ABC","EFG","RST","IJK","MNP"]);
+    const kind=pick(["len","len","ang","per"]);
+    if(kind==="ang"){
+      const v=Math.floor(rnd(25,140));
+      const opts=shuffle([{t:v,ok:true},{t:180-v,ok:false},{t:2*v>179?Math.round(v/2):2*v,ok:false}].filter((o,i,a)=>a.findIndex(x=>x.t===o.t)===i));
+      const why="La symétrie conserve les angles : l'angle symétrique a exactement la même mesure.";
+      return {prompt:fr(`Le triangle ${L[0]}'${L[1]}'${L[2]}' est le symétrique du triangle ${L} par rapport à une droite. L'angle ${L[0]}${HAT} mesure ${v}°. Combien mesure ${L[0]}${HAT}' ?`),
+        expr:`<span class="q-text">${L[0]}${HAT} = ${v}° &nbsp;→&nbsp; ${L[0]}${HAT}' = ?</span>`,
+        choices:opts.map(o=>({html:`<span>${o.t}°</span>`, ok:o.ok, why:fr(why)})), good:fr("Oui ! "+why)};
+    }
+    if(kind==="per"){
+      const a=Math.floor(rnd(3,10)), b=Math.floor(rnd(3,10)), c=Math.floor(rnd(Math.max(a,b)-Math.min(a,b)+1, a+b));
+      const p=a+b+c;
+      const opts=shuffle([{t:p,ok:true},{t:2*p,ok:false},{t:p+2,ok:false}]);
+      const why=`Les longueurs sont conservées, donc le périmètre aussi : ${a} + ${b} + ${c} = ${p} cm, pour les deux triangles.`;
+      return {prompt:fr(`Le triangle ${L} a des côtés de ${a} cm, ${b} cm et ${c} cm. Quel est le périmètre de son symétrique ?`),
+        expr:`<span class="q-text">${a} cm · ${b} cm · ${c} cm</span>`,
+        choices:opts.map(o=>({html:`<span>${o.t} cm</span>`, ok:o.ok, why:fr(why)})), good:fr("Exact ! "+why)};
+    }
+    const v=Math.floor(rnd(2,13))+(Math.random()<.4?.5:0);
+    const opts=shuffle([{t:v,ok:true},{t:v*2,ok:false},{t:v/2,ok:false}]);
+    const why="La symétrie axiale est une isométrie : elle conserve les longueurs. Le segment symétrique a la même longueur.";
+    return {prompt:fr(`[${L[0]}'${L[1]}'] est le symétrique du segment [${L[0]}${L[1]}] par rapport à une droite. Si ${L[0]}${L[1]} = ${comma(v)} cm, combien mesure ${L[0]}'${L[1]}' ?`),
+      expr:`<span class="q-text">${L[0]}${L[1]} = ${comma(v)} cm &nbsp;→&nbsp; ${L[0]}'${L[1]}' = ?</span>`,
+      choices:opts.map(o=>({html:`<span>${comma(o.t)} cm</span>`, ok:o.ok, why:fr(why)})), good:fr("Oui ! "+why)};
+  },
+  "sym.know": ()=>{
+    const k=pick(SKNOW);
+    const opts=shuffle([{t:k.ok,ok:true},...k.no.map(t=>({t,ok:false}))]);
+    return {prompt:fr(k.q), expr:`<span class="q-text">Le savais-tu ?</span>`,
+      choices:opts.map(o=>({html:`<span>${o.t}</span>`, ok:o.ok, why:fr(k.tip)})), good:fr("Oui ! "+k.tip)};
+  }
+});
+SKILLS.symetrie = ["sym.image","sym.shape","sym.axis","sym.keep","sym.know"];
+
+function renderSymHead(){
+  const c=CHAPTERS_DEF.find(x=>x.id==="symetrie"), st=chStatus("symetrie");
+  $("symEyebrow").textContent=`Chapitre ${chNum("symetrie")} · ${c.domain}`;
+  const s=$("symStatus"); s.className="status "+st; s.textContent=STATUS_LABEL[st];
+  requestAnimationFrame(()=>renderSym());
+}
+$("symStart").addEventListener("click",()=>{
+  const c=CHAPTERS_DEF.find(x=>x.id==="symetrie");
+  startQuiz({mode:"practice", label:"Symétries (entraînement)", pool:SKILLS.symetrie.map(k=>({key:k, chapter:c})), total:8, back:"v-sym"});
+});
+
+/* --- mise à jour : le service worker prévient quand une nouvelle version est arrivée --- */
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.addEventListener("message", e=>{ if(e.data && e.data.type==="grimoire-update") $("updBar").hidden=false; });
+}
+$("updBar").addEventListener("click",()=>location.reload());
 
 /* ================= Réglages partagés entre tous les appareils =================
    Images des créatures, noms, phrases, récompenses et progression de la classe
@@ -3090,6 +3776,18 @@ const SKILL_LABEL = {
   "tri.angle":"Triangles : calculer un angle manquant",
   "tri.build":"Triangles : savoir si un triangle existe",
   "tri.point":"Triangles : questions de cours",
+  "frac.read":"Fractions : lire une fraction sur un dessin",
+  "frac.equal":"Fractions : trouver une fraction égale",
+  "frac.simplify":"Fractions : simplifier (fraction irréductible)",
+  "frac.compare":"Fractions : comparer deux fractions",
+  "frac.decimal":"Fractions : écriture décimale",
+  "frac.times":"Fractions : b × a/b = a",
+  "frac.know":"Fractions : questions de cours",
+  "sym.image":"Symétrie : placer le symétrique d'un point",
+  "sym.shape":"Symétrie : reconnaître la figure symétrique",
+  "sym.axis":"Symétrie : retrouver l'axe (médiatrice)",
+  "sym.keep":"Symétrie : longueurs et angles conservés",
+  "sym.know":"Symétrie : questions de cours",
   "tab.fact":"Tables de multiplication",
   "flash.carre":"Les carrés (7² = 49…)",
   "flash.x10":"Multiplier par 10, 100, 1 000",
@@ -3417,8 +4115,13 @@ show("v-today");
 })();
 </script>
 
+
 <script>
-if("serviceWorker" in navigator){ window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{})); }
+if("serviceWorker" in navigator){ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
+    document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") reg.update().catch(()=>{}); });
+  }).catch(()=>{});
+}); }
 </script>
 </body>
 </html>
